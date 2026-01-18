@@ -1,0 +1,170 @@
+ <!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Messanger</title>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        #app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        #chat {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            background: #ece5dd;
+        }
+        #typing {
+            padding-left: 10px;
+            font-style: italic;
+            color: gray;
+        }
+        #inputBar {
+            display: flex;
+            padding: 10px;
+            background: #ffffff;
+            border-top: 1px solid #ccc;
+        }
+        #message {
+            flex: 1;
+            padding: 10px;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px 15px;
+            margin-left: 5px;
+        }
+        #chat {
+            height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+            background: #f0f0f0;
+        }
+        .user {
+            text-align: right;
+            background: #dcf8c6;
+            padding: 8px;
+            marging: 5px;
+            border-radius: 10px;
+        }
+        .friend {
+            text-align: left;
+            background: whitesmoke;
+            padding: 8px;
+            margin: 5px;
+            border-radius: 10px;
+        }
+        .name {
+            font-weight: bold;
+            font-size: 12px;
+            margin-bottom: 3px;
+            color: #555;
+        }
+        .message {
+            display: flex;
+            align-items: flex-start;
+            margin: 5px;
+        }
+        .user.message {
+            justify-content: flex-end;
+        }
+        .friend.message {
+            justify-content: flex-start;
+        }
+        .avatar {
+            width: 35Px;
+            height: 35px;
+            border-radius: 50%;
+            color: white;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 5px;
+        }
+        .user .avatar {
+            background: #4caf50;
+        }
+        .friend .avatar {
+            background: #9e9e9e;
+        }
+        .bubble {
+            max-width: 60%;
+        }
+    </style>
+</head>
+<script>
+    function playBeep() {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.type = "sine"; 
+        oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + 0.15);
+    }
+    function handleKey(event) {
+        if (event.key === "Enter") {
+            sendMessage();
+            event.preventDefault(); 
+        }
+    }
+var chat;
+window.onload = function () {
+    chat = document.getElementById("chat");
+    chat.innerHTML = localStorage.getItem("chatHistory") || "";
+};
+function sendMessage() {
+    var input = document.getElementById("message");
+    if (input.value === "") return;
+    chat.innerHTML += 
+    "<div class='message user'>" +
+    "<div class='bubble'>" +
+    "<div class='name'>You</div>" +
+    input.value +
+    "</div>" +
+    "<div class='avatar'>Y</div" +
+    "</div>";
+    document.getElementById("typing").innerText = "friend is typing...";
+    setTimeout(function () {
+        document.getElementById("typing").innerText = "";
+        playBeep();
+        chat.innerHTML +=
+        "<div class='message friend'>" +
+        "<div class='avatar'>F</div>" +
+        "<div class='bubble'>" +
+        "<div class='name'>Friend</div>" +
+        "I got your message!" +
+        "</div>" +
+        "</div>";
+        localStorage.setItem("chatHistory", chat.innerHTML);
+        }, 1000);
+}
+</script>
+<body>
+    <div id="app">
+        <!-- CHAT AREA-->
+        <div id="chat"></div>
+        <!-- TYPING INDICATOR -->
+        <div id="typing"></div>
+        <!-- INPUT BAR-->
+        <div id="inputBar">
+            <input type="text"
+                   id="message"
+                   placeholder="Type a message..."
+                   onkeydown="handleKey(event)">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+
+
+    </div>
+</body>
+</html>  
